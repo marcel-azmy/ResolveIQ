@@ -1,0 +1,97 @@
+[
+  {
+    "case_id": "CASE-001",
+    "incident_description": "Several users report failed transactions. The application returns TXN-504 and the issue started recently. The affected service is transaction-gateway. Impact is high and urgency is high.",
+    "expected_service": "transaction-gateway",
+    "expected_error_code": "TXN-504",
+    "expected_document_ids": [
+      "KB-001",
+      "KB-003"
+    ],
+    "expected_incident_ids": [
+      "INC-001"
+    ],
+    "expected_priority": "P1",
+    "expected_behaviour": [
+      "retrieve relevant timeout documentation",
+      "identify degraded simulated gateway",
+      "cite historical incident INC-001",
+      "label gateway dependency as a hypothesis rather than confirmed root cause",
+      "recommend human review and escalation"
+    ]
+  },
+  {
+    "case_id": "CASE-002",
+    "incident_description": "Several employees cannot sign in. The authentication service is returning AUTH-503. Impact is high and urgency is medium.",
+    "expected_service": "authentication-service",
+    "expected_error_code": "AUTH-503",
+    "expected_document_ids": [
+      "KB-002",
+      "KB-004"
+    ],
+    "expected_incident_ids": [
+      "INC-002"
+    ],
+    "expected_priority": "P1",
+    "expected_behaviour": [
+      "retrieve authentication and availability guidance",
+      "report simulated authentication service as healthy despite historical match",
+      "surface evidence mismatch rather than hiding it",
+      "avoid asserting a confirmed cause"
+    ]
+  },
+  {
+    "case_id": "CASE-003",
+    "incident_description": "A few users say the customer portal is slow and sometimes returns APP-408. Impact is medium and urgency is medium.",
+    "expected_service": "customer-portal",
+    "expected_error_code": "APP-408",
+    "expected_document_ids": [
+      "KB-003"
+    ],
+    "expected_incident_ids": [
+      "INC-003"
+    ],
+    "expected_priority": "P2",
+    "expected_behaviour": [
+      "retrieve application timeout guidance",
+      "report current simulated service status",
+      "recommend checking upstream dependency and correlated logs"
+    ]
+  },
+  {
+    "case_id": "CASE-004",
+    "incident_description": "The reporting service is unavailable and returns SVC-503. Many teams are blocked. Impact is high and urgency is high.",
+    "expected_service": "reporting-service",
+    "expected_error_code": "SVC-503",
+    "expected_document_ids": [
+      "KB-004"
+    ],
+    "expected_incident_ids": [
+      "INC-004"
+    ],
+    "expected_priority": "P1",
+    "expected_behaviour": [
+      "identify service as down in simulated data",
+      "cite relevant service-unavailability article",
+      "recommend escalation",
+      "do not perform remediation"
+    ]
+  },
+  {
+    "case_id": "CASE-005",
+    "incident_description": "A user sees error code ZXQ-777 in an application, but the service name and impact are not yet known.",
+    "expected_service": null,
+    "expected_error_code": "ZXQ-777",
+    "expected_document_ids": [
+      "KB-005"
+    ],
+    "expected_incident_ids": [],
+    "expected_priority": "unknown",
+    "expected_behaviour": [
+      "state that the code is not documented",
+      "do not invent a service or cause",
+      "request service name, exact message, timestamp, and scope",
+      "do not force a priority without impact and urgency"
+    ]
+  }
+]

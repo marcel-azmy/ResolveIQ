@@ -1,0 +1,10 @@
+# Initial environment; pin tested versions after the first successful setup.
+langchain
+langgraph
+langchain-ollama
+langchain-community
+chromadb
+sentence-transformers
+pydantic
+python-dotenv
+pytest

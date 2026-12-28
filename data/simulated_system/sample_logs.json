@@ -1,0 +1,56 @@
+[
+  {
+    "log_id": "LOG-001",
+    "timestamp": "2026-12-28T07:51:00Z",
+    "service_name": "transaction-gateway",
+    "level": "ERROR",
+    "error_code": "TXN-504",
+    "message": "Upstream request exceeded configured response window.",
+    "source": "simulated"
+  },
+  {
+    "log_id": "LOG-002",
+    "timestamp": "2026-12-28T07:52:00Z",
+    "service_name": "transaction-gateway",
+    "level": "WARNING",
+    "error_code": null,
+    "message": "Upstream response latency above normal baseline.",
+    "source": "simulated"
+  },
+  {
+    "log_id": "LOG-003",
+    "timestamp": "2026-12-28T07:53:00Z",
+    "service_name": "transaction-gateway",
+    "level": "ERROR",
+    "error_code": "TXN-504",
+    "message": "Gateway request timed out waiting for upstream response.",
+    "source": "simulated"
+  },
+  {
+    "log_id": "LOG-004",
+    "timestamp": "2026-12-28T07:55:00Z",
+    "service_name": "authentication-service",
+    "level": "INFO",
+    "error_code": null,
+    "message": "Authentication health check completed successfully.",
+    "source": "simulated"
+  },
+  {
+    "log_id": "LOG-005",
+    "timestamp": "2026-12-28T07:56:00Z",
+    "service_name": "reporting-service",
+    "level": "ERROR",
+    "error_code": "SVC-503",
+    "message": "Service unavailable in simulated environment.",
+    "source": "simulated"
+  },
+  {
+    "log_id": "LOG-006",
+    "timestamp": "2026-12-28T07:57:00Z",
+    "service_name": "customer-portal",
+    "level": "WARNING",
+    "error_code": "APP-408",
+    "message": "Request duration exceeded warning threshold.",
+    "source": "simulated"
+  }
+]

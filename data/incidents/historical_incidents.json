@@ -1,0 +1,38 @@
+[
+  {
+    "incident_id": "INC-001",
+    "error_code": "TXN-504",
+    "service_name": "transaction-gateway",
+    "summary": "Multiple transaction requests timed out during a period of elevated gateway latency.",
+    "known_cause": "Upstream gateway dependency was responding slowly.",
+    "resolution": "Platform team investigated upstream connectivity and restored normal response times.",
+    "source": "simulated"
+  },
+  {
+    "incident_id": "INC-002",
+    "error_code": "AUTH-503",
+    "service_name": "authentication-service",
+    "summary": "Users across several teams could not complete sign-in.",
+    "known_cause": "Authentication service became unavailable in the simulated environment.",
+    "resolution": "Identity support restored service availability and verified sign-in.",
+    "source": "simulated"
+  },
+  {
+    "incident_id": "INC-003",
+    "error_code": "APP-408",
+    "service_name": "customer-portal",
+    "summary": "Portal requests exceeded the response window for a subset of users.",
+    "known_cause": "A slow upstream dependency increased request latency.",
+    "resolution": "Application team reviewed dependency latency and confirmed recovery.",
+    "source": "simulated"
+  },
+  {
+    "incident_id": "INC-004",
+    "error_code": "SVC-503",
+    "service_name": "reporting-service",
+    "summary": "Reporting endpoint returned service-unavailable responses.",
+    "known_cause": "Reporting service was unavailable in the simulated environment.",
+    "resolution": "Owning team restored service and performed a health check.",
+    "source": "simulated"
+  }
+]

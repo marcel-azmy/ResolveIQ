@@ -1,0 +1,30 @@
+[
+  {
+    "service_name": "transaction-gateway",
+    "status": "degraded",
+    "response_time_ms": 4800,
+    "last_checked": "2026-12-28T08:00:00Z",
+    "source": "simulated"
+  },
+  {
+    "service_name": "authentication-service",
+    "status": "healthy",
+    "response_time_ms": 180,
+    "last_checked": "2026-12-28T08:00:00Z",
+    "source": "simulated"
+  },
+  {
+    "service_name": "customer-portal",
+    "status": "healthy",
+    "response_time_ms": 320,
+    "last_checked": "2026-12-28T08:00:00Z",
+    "source": "simulated"
+  },
+  {
+    "service_name": "reporting-service",
+    "status": "down",
+    "response_time_ms": null,
+    "last_checked": "2026-12-28T08:00:00Z",
+    "source": "simulated"
+  }
+]
