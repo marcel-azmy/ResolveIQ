@@ -11,6 +11,8 @@ The supervised version is the main one. It runs on `qwen2.5:3b` with `nomic-embe
 
 ## Quick start
 
+Colab notebook: [notebooks/run_on_colab.ipynb](notebooks/run_on_colab.ipynb)
+
 Run in a Linux or Colab terminal:
 
 ```bash
