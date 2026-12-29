@@ -5,28 +5,81 @@ ResolveIQ is a portfolio-scale, extensible agentic AI project that helps IT supp
 
 > **MVP boundary:** The first release uses fictional documentation and simulated operational data. It does not connect to production infrastructure, change systems, or execute remediation.
 
-## Status and quick start
+## Status
 
-The first version runs end to end with `qwen2.5:3b` on Ollama.
+The supervised version is the main one. It runs on `qwen2.5:3b` with `nomic-embed-text` embeddings through Ollama.
 
-## Results
-- Tool tests: 5/5 pass.
-- Priority matched the expected value in 5/5 evaluation cases.
-- Sample output: [docs/sample_run.md](docs/sample_run.md)
+## Quick start
 
-## Limitations
-- Reports can misread evidence, e.g. saying articles omit a code they contain.
-- Report quality was checked by reading, not scored.
-- Fixed sequential workflow; the model does not choose tools.
-- Retrieval matches error codes only (no vector search yet).
-- All system data is simulated; advice needs human review.
+Run in a Linux or Colab terminal:
 
 ```bash
+git clone https://github.com/marcel-azmy/ResolveIQ.git
+cd ResolveIQ
 pip install -r requirements.txt
+curl -fsSL https://ollama.com/install.sh | sh
+ollama serve > ollama.log 2>&1 &
+sleep 5
 ollama pull qwen2.5:3b
-pytest -q            # tool tests
-python -m src.main   # run the five evaluation cases
+ollama pull nomic-embed-text
+pytest -q
+python -m src.supervised
 ```
+
+`python -m src.main` runs the earlier fixed-sequence version.
+
+## How it works
+
+```mermaid
+flowchart LR
+    S[Supervisor] --> K[Knowledge Investigator]
+    S --> A[System Analyst]
+    S --> R[Resolution Advisor]
+    K --> S
+    A --> S
+    R --> S
+    S --> E[End]
+```
+
+- **Supervisor:** asks the model which agent should work next.
+- **Knowledge Investigator:** searches articles by embedding similarity and can open one by ID.
+- **System Analyst:** calls the service status, log and incident history tools.
+- **Resolution Advisor:** returns a structured report: hypothesis, evidence IDs, actions, confidence and escalation.
+
+## Decided by code, not the model
+
+- Priority comes from the impact/urgency matrix.
+- P1 incidents are always escalated.
+- The advisor runs only after both investigators.
+- If the model's routing answer is unusable, code picks the next agent.
+- Short service names are resolved, and unknown names are rejected.
+- Confidence is lowered when evidence IDs are missing or not found in the findings.
+
+## Results
+
+- Tool tests cover status, history, logs, knowledge lookup and priority.
+- Output of the supervised run: [docs/supervised_run.md](docs/supervised_run.md)
+- Output of the fixed-sequence run: [docs/sample_run.md](docs/sample_run.md)
+
+## Limitations
+
+Observed in development runs:
+
+- Past incidents were sometimes treated as the current one.
+- A report claimed an issue was resolved without evidence.
+- The model sometimes cited agent names instead of source IDs.
+- Passing the ID check does not mean the claim is supported.
+
+Also:
+
+- The supervisor only chooses the order of the two investigators.
+- Report quality was checked by reading, not scored.
+- All system data is simulated; advice needs human review.
+- There is no API or web interface yet.
+
+> The sections below describe the target design; not all of it is implemented.
+
+---
 
 ## Project principles
 
@@ -147,8 +200,8 @@ Begin with sequential delegation. Parallelize the Knowledge Investigator and Sys
 | Orchestration | LangGraph | Explicit state and routing |
 | LLM integration | LangChain | Model and tool adapters |
 | Initial model | `qwen2.5:3b` via Ollama | CPU-friendly starting experiment; validate tool-call reliability |
-| Embeddings | `sentence-transformers/all-MiniLM-L6-v2` | Small baseline embedding model |
-| Vector store | ChromaDB | Local MVP; hide behind a retriever interface |
+| Embeddings | `nomic-embed-text` via Ollama | Runs beside the chat model |
+| Vector store | LangChain `InMemoryVectorStore` | Small knowledge base; rebuilt on each run |
 | Data | JSON + Markdown | Easy to inspect and version-control |
 | UI (later) | Streamlit | Demo after core workflow works |
 | API (later) | FastAPI | Add once the workflow is stable |
@@ -216,59 +269,13 @@ Keep data access behind these tool interfaces. This makes it possible to replace
 
 ---
 
-## 8. Development milestones and Git workflow
-
-Work in small, reviewable commits. Push after each coherent milestone.
-
-### Git conventions
-
-- `main`: stable, working project.
-- `feat/<short-name>`: feature work.
-- `docs/<short-name>`: documentation.
-- `fix/<short-name>`: bug fixes.
-
-Example commit messages:
-- `docs: define MVP scope and acceptance criteria`
-- `data: add fictional incident scenarios`
-- `feat: implement service status tool`
-- `test: cover unknown service response`
-
-### First-time setup
-
-```bash
-git init
-git branch -M main
-git add README.md docs data
-git commit -m "docs: define ResolveIQ MVP and add starter dataset"
-```
-
-Create an empty GitHub repository named `ResolveIQ`, then connect it:
-
-```bash
-git remote add origin https://github.com/<YOUR_USERNAME>/ResolveIQ.git
-git push -u origin main
-```
-
-Replace `<YOUR_USERNAME>` with your GitHub username. Do not commit secrets or `.env` files.
-
-### Milestones
-
-- [ ] **M1 — Project definition and dataset:** review scope, schemas, fictional cases, and source consistency.
-- [ ] **M2 — Environment and model:** Python environment, Ollama/model test, dependency pinning.
-- [ ] **M3 — Deterministic tools:** implement and unit-test data lookup tools before adding agents.
-- [ ] **M4 — RAG:** ingest articles, retrieve chunks, return source metadata, evaluate retrieval.
-- [ ] **M5 — Specialist agents:** implement and test each agent against its contract.
-- [ ] **M6 — Supervisor workflow:** connect agents with LangGraph, typed state, routing, and failure handling.
-- [ ] **M7 — Evaluation and interface:** run regression cases, then build the Streamlit UI.
-- [ ] **M8 — Portfolio readiness:** architecture diagram, sample runs, limitations, demo, and clear setup instructions.
-
 ### Definition of done for the MVP
 
 A user can submit a fictional incident and receive a validated report. The report's factual claims are traceable to dataset records or retrieved document sources, clearly labels hypotheses, handles missing or conflicting evidence, and never claims that simulated systems are live.
 
 ---
 
-## 9. System prompt drafts
+## 8. System prompt drafts
 
 Keep prompts in version-controlled files under `src/prompts/` when implementation begins. The prompts below are initial behavioural contracts, not a substitute for tool validation.
 
@@ -334,7 +341,7 @@ execute actions. State limitations and request missing information where needed.
 
 ---
 
-## 10. Evaluation plan
+## 9. Evaluation plan
 
 Evaluate more than whether the generated answer sounds plausible.
 
@@ -353,7 +360,7 @@ Run the same fixed evaluation set after changes to prompts, models, retrieval se
 
 ---
 
-## 11. Future extensions
+## 10. Future extensions
 
 Only add these after the MVP acceptance criteria pass:
 - parallel execution of independent investigators;
@@ -367,14 +374,12 @@ Only add these after the MVP acceptance criteria pass:
 
 ---
 
-## 12. References
+## 11. References
 
 - [Ollama](https://ollama.com/)
 - [Ollama model library](https://ollama.com/library)
 - [LangGraph documentation](https://docs.langchain.com/oss/python/langgraph/overview)
 - [LangChain documentation](https://docs.langchain.com/oss/python/langchain/overview)
-- [Chroma documentation](https://docs.trychroma.com/)
-- [Sentence Transformers](https://www.sbert.net/)
 - [Streamlit](https://docs.streamlit.io/)
 - [Google Colab](https://colab.research.google.com/)
 
