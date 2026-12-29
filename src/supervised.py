@@ -65,6 +65,13 @@ def advisor(state: State) -> dict:
     return {"findings": {**state["findings"], "advisor": result}}
 
 
+def validate(text) -> str:
+    """Reject empty or too-short incident descriptions."""
+    if not isinstance(text, str) or len(text.strip()) < 15:
+        raise ValueError("Incident description is missing or too short")
+    return text.strip()
+
+
 def build_graph():
     g = StateGraph(State)
     g.add_node("supervisor", supervisor)
@@ -80,8 +87,12 @@ def build_graph():
 if __name__ == "__main__":
     app = build_graph()
     for case in load_json("incidents/evaluation_cases.json"):
-        text = case["incident_description"]
-        result = app.invoke({"incident": text})
+        try:
+            text = validate(case["incident_description"])
+            result = app.invoke({"incident": text})
+        except Exception as error:
+            print(f"{case['case_id']} failed: {error}")
+            continue
         print(f"\n=== {case['case_id']} | priority {priority_of(text)}")
         print("\n".join(result["trace"]))
         print(result["findings"].get("advisor", "No report"))

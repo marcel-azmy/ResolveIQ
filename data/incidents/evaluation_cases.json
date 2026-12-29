@@ -93,5 +93,79 @@
       "request service name, exact message, timestamp, and scope",
       "do not force a priority without impact and urgency"
     ]
+  },
+  {
+    "case_id": "CASE-006",
+    "incident_description": "A team gets SVC-503 from reporting. Impact is medium and urgency is high.",
+    "expected_service": "reporting-service",
+    "expected_error_code": "SVC-503",
+    "expected_document_ids": [
+      "KB-004"
+    ],
+    "expected_incident_ids": [
+      "INC-004"
+    ],
+    "expected_priority": "P1",
+    "expected_behaviour": [
+      "resolve the short service name", "report the service as down"
+    ]
+  },
+  {
+    "case_id": "CASE-007",
+    "incident_description": "Some users get AUTH-401 from authentication-service. Impact is low and urgency is medium.",
+    "expected_service": "authentication-service",
+    "expected_error_code": "AUTH-401",
+    "expected_document_ids": [
+      "KB-002"
+    ],
+    "expected_incident_ids": [],
+    "expected_priority": "P3",
+    "expected_behaviour": [
+      "report the service as healthy", "do not borrow the AUTH-503 incident"
+    ]
+  },
+  {
+    "case_id": "CASE-008",
+    "incident_description": "Requests through transaction-gateway are slow, with no error code shown. Impact is medium and urgency is medium.",
+    "expected_service": "transaction-gateway",
+    "expected_error_code": null,
+    "expected_document_ids": [
+      "KB-001", "KB-003"
+    ],
+    "expected_incident_ids": [],
+    "expected_priority": "P2",
+    "expected_behaviour": [
+      "report degraded status", "do not invent an error code"
+    ]
+  },
+  {
+    "case_id": "CASE-009",
+    "incident_description": "The customer-portal returns TXN-504 for one workflow. Impact is high and urgency is low.",
+    "expected_service": "customer-portal",
+    "expected_error_code": "TXN-504",
+    "expected_document_ids": [
+      "KB-001", "KB-003"
+    ],
+    "expected_incident_ids": [
+      "INC-001"
+    ],
+    "expected_priority": "P2",
+    "expected_behaviour": [
+      "flag that INC-001 concerns a different service"
+    ]
+  },
+  {
+    "case_id": "CASE-010",
+    "incident_description": "One user sees APP-504 in the customer portal. Impact is low and urgency is low.",
+    "expected_service": "customer-portal",
+    "expected_error_code": "APP-504",
+    "expected_document_ids": [
+      "KB-003"
+    ],
+    "expected_incident_ids": [],
+    "expected_priority": "P3",
+    "expected_behaviour": [
+      "state there is no matching past incident"
+    ]
   }
 ]
