@@ -7,7 +7,19 @@ ResolveIQ is a portfolio-scale, extensible agentic AI project that helps IT supp
 
 ## Status and quick start
 
-In progress: the project skeleton and dataset are in place; the functions marked `TODO` are not implemented yet. Sections below describe the MVP target. See [`docs/architecture.md`](docs/architecture.md) for what the first version does.
+The first version runs end to end with `qwen2.5:3b` on Ollama.
+
+## Results
+- Tool tests: 5/5 pass.
+- Priority matched the expected value in 5/5 evaluation cases.
+- Sample output: [docs/sample_run.md](docs/sample_run.md)
+
+## Limitations
+- Reports can misread evidence, e.g. saying articles omit a code they contain.
+- Report quality was checked by reading, not scored.
+- Fixed sequential workflow; the model does not choose tools.
+- Retrieval matches error codes only (no vector search yet).
+- All system data is simulated; advice needs human review.
 
 ```bash
 pip install -r requirements.txt
