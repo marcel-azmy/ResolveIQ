@@ -1,7 +1,7 @@
 from src.state import IncidentState
 from src.tools.status import check_service_status
-from src.tools.history import check_error_history
-from src.tools.logs import check_error_logs
+from src.tools.history import search_incident_history
+from src.tools.logs import analyze_error_logs
 from src.tools.knowledge import search_knowledge_base
 
 def knowledge_investigator(state: IncidentState) -> dict:
@@ -17,7 +17,7 @@ def system_analyst(state: IncidentState) -> dict:
     return {
         "analysis": {
             "status": check_service_status(service) if service else None,
-            "history": check_error_history(code) if code else [],
-            "logs": check_error_logs(service, code) if service else None,
+            "history": search_incident_history(code) if code else [],
+            "logs": analyze_error_logs(service, code) if service else None,
         }
     }

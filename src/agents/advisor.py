@@ -22,4 +22,4 @@ def resolution_advisor(state: IncidentState) -> dict:
 
     llm = ChatOllama(model=MODEL, temperature=0)
     report = llm.invoke([("system", PROMPT), ("human", evidence)])
-    return {"priority": priority, "report": report}
+    return {"priority": priority, "report": report.content}
