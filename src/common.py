@@ -6,7 +6,7 @@ from langchain_core.tools import tool
 from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_ollama import ChatOllama, OllamaEmbeddings
 
-from src.config import DATA, MODEL
+from src.config import DATA, MODEL, load_json
 from src.tools.history import search_incident_history
 from src.tools.logs import analyze_error_logs
 from src.tools.priority import calculate_priority
@@ -44,10 +44,17 @@ def get_document_details(document_id: str) -> str:
 
     return matches[0].read_text(encoding="utf-8")
 
+def unknown_service(service_name: str) -> dict | None:
+    """Return an error message if the service doesn't exist, else None."""
+    names = [s["service_name"] for s in load_json("simulated_system/services.json")]
+    if service_name not in names:
+        return {"error": f"Unknown service. Use one of: {', '.join(names)}"}
+    return None
+
 @tool
 def service_status(service_name: str) -> dict:
     """Current simulated health of a service, e.g. customer-portal."""
-    return check_service_status(service_name)
+    return unknown_service(service_name) or check_service_status(service_name)
 
 @tool
 def incident_history(error_code: str) -> list:
@@ -57,7 +64,7 @@ def incident_history(error_code: str) -> list:
 @tool
 def error_logs(service_name: str, error_code: str = "") -> dict:
     """Simulated logs for a service, optionally filtered by error code."""
-    return analyze_error_logs(service_name, error_code or None)
+    return unknown_service(service_name) or analyze_error_logs(service_name, error_code or None)
 
 AGENTS = {
     "knowledge": ("You are the Knowledge Investigator. Call search_knowledge, use "

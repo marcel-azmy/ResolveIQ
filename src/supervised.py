@@ -51,8 +51,10 @@ def invalid_ids(evidence_ids: list[str], findings: dict) -> list[str]:
 def advisor(state: State) -> dict:
     prompt, _ = AGENTS["advisor"]
     model = llm.with_structured_output(Report)
+    allowed = sorted(set(re.findall(r"\b(?:KB|INC|LOG)-\d{3}\b", str(state["findings"]))))
     report = model.invoke(
         f"{prompt}\nIncident: {state['incident']}\nFindings: {state['findings']}"
+        f"\nAllowed evidence_ids: {allowed}"
     )
     result = report.model_dump()
     result["invalid_ids"] = invalid_ids(result["evidence_ids"], state["findings"])
