@@ -13,8 +13,8 @@ from src.tools.priority import calculate_priority
 from src.tools.status import check_service_status
 
 llm = ChatOllama(
-    model=MODEL,
-    temperature=0)
+        model=MODEL,
+        temperature=0)
 
 @lru_cache
 def vector_store():
@@ -68,7 +68,7 @@ AGENTS = {
                 [service_status, error_logs, incident_history]),
     "advisor": ("You are the Resolution Advisor. Use only the findings. Cite IDs, label findings."
                 "causes as hypotheses, state conflicts and missing information. Past "
-                "incidents are not this incident. End with 'Escalate: yes/no' and why.", [])
+                "incidents are not this incident.", [])
     }
 
 def priority_of(text: str) -> str:

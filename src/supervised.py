@@ -4,6 +4,7 @@ from langgraph.graph import END, START, StateGraph
 
 from src.common import AGENTS, llm, priority_of, run_agent
 from src.config import load_json
+from src.report import Report
 
 
 class State(TypedDict, total=False):
@@ -16,7 +17,7 @@ class State(TypedDict, total=False):
 def supervisor(state: State) -> dict:
     done = state.get("findings", {})
     options = [a for a in ("knowledge", "analyst") if a not in done]
-    if len(options) < 2:  # the advisor needs at least one investigation first
+    if not options:  # advisor only after both investigators
         options.append("advisor")
     if "advisor" in done:
         return {"next": END}
@@ -40,11 +41,21 @@ def worker(name: str):
     return node
 
 
+def advisor(state: State) -> dict:
+    prompt, _ = AGENTS["advisor"]
+    model = llm.with_structured_output(Report)
+    report = model.invoke(
+        f"{prompt}\nIncident: {state['incident']}\nFindings: {state['findings']}"
+    )
+    return {"findings": {**state["findings"], "advisor": report.model_dump()}}
+
+
 def build_graph():
     g = StateGraph(State)
     g.add_node("supervisor", supervisor)
     for name in AGENTS:
-        g.add_node(name, worker(name))
+        node = advisor if name == "advisor" else worker(name)
+        g.add_node(name, node)
         g.add_edge(name, "supervisor")
     g.add_edge(START, "supervisor")
     g.add_conditional_edges("supervisor", lambda s: s["next"], [*AGENTS, END])
