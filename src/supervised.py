@@ -1,4 +1,5 @@
 from typing import TypedDict
+import re
 
 from langgraph.graph import END, START, StateGraph
 
@@ -41,13 +42,23 @@ def worker(name: str):
     return node
 
 
+def invalid_ids(evidence_ids: list[str], findings: dict) -> list[str]:
+    """Return cited IDs that are not real IDs found in the findings."""
+    real = set(re.findall(r"\b(?:KB|INC|LOG)-\d{3}\b", str(findings)))
+    return[i for i in evidence_ids if i not in real]
+
+
 def advisor(state: State) -> dict:
     prompt, _ = AGENTS["advisor"]
     model = llm.with_structured_output(Report)
     report = model.invoke(
         f"{prompt}\nIncident: {state['incident']}\nFindings: {state['findings']}"
     )
-    return {"findings": {**state["findings"], "advisor": report.model_dump()}}
+    result = report.model_dump()
+    result["invalid_ids"] = invalid_ids(result["evidence_ids"], state["findings"])
+    if result["invalid_ids"] or not result["evidence_ids"]:
+        result["confidence"] = "low"
+    return {"findings": {**state["findings"], "advisor": result}}
 
 
 def build_graph():
