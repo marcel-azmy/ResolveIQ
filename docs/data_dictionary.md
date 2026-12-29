@@ -72,3 +72,9 @@ File format: Markdown with front matter.
 | `expected_behaviour` | list[string] | Behaviour to check in evaluation |
 
 Do not pass `expected_*` fields to the agent during evaluation. They are evaluation ground truth, not runtime context.
+
+## Tool lookup rules (first version)
+
+- Historical incidents and articles are matched on `error_code`.
+- Logs are filtered by `service_name`, then optionally by `error_code`.
+- An undocumented code returns `KB-005`.

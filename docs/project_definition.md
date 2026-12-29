@@ -82,3 +82,7 @@ This is a teaching/demo policy, not a universal ITIL policy. Explain that real o
 - Contradictory evidence is explicitly surfaced.
 - Tool errors are returned as errors/limitations, not silently converted into success.
 - The output clearly labels simulated sources.
+
+## First-version scope
+
+The first run uses error-code matching for retrieval and calls tools directly from the agent nodes. Structured output validation and vector search come later, so the related acceptance criteria are not yet met.

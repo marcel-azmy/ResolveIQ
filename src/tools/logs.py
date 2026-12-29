@@ -1,6 +1,6 @@
 from src.config import load_json
 
-def analyze_error_logs(service_name: str, error_code: str | None = None) -> dict:
+def check_error_logs(service_name: str, error_code: str | None = None) -> dict:
     """Return {"count": int, "messages": list[str], "source_ids": list[str]}.
     Keep this service's logs; if error_code is given, filter by it too."""
     logs = load_json("simulated_system/sample_logs.json")
