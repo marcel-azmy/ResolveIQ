@@ -5,6 +5,17 @@ ResolveIQ is a portfolio-scale, extensible agentic AI project that helps IT supp
 
 > **MVP boundary:** The first release uses fictional documentation and simulated operational data. It does not connect to production infrastructure, change systems, or execute remediation.
 
+## Status and quick start
+
+In progress: the project skeleton and dataset are in place; the functions marked `TODO` are not implemented yet. Sections below describe the MVP target. See [`docs/architecture.md`](docs/architecture.md) for what the first version does.
+
+```bash
+pip install -r requirements.txt
+ollama pull qwen2.5:3b
+pytest -q            # tool tests
+python -m src.main   # run the five evaluation cases
+```
+
 ## Project principles
 
 1. **Useful functionality first:** each feature must solve a defined support-investigation problem.
@@ -135,47 +146,21 @@ The local machine has 8 GB RAM and no GPU. Do not run several local models simul
 
 ### Colab and VS Code workflow
 
-Use **VS Code as the main Git workspace** and keep the project repository on your machine. Colab is useful for GPU-backed experiments, but it is not necessary for the first dataset milestone.
-
-Recommended workflow:
-1. Edit code and data in the local VS Code repository.
-2. Commit and push the changes to GitHub.
-3. Open the GitHub repository in Colab when GPU experiments are needed, or upload/clone the repository into a Colab runtime.
-4. Keep notebook experiments under `notebooks/`; move tested reusable code into `src/`.
-5. Never treat a Colab runtime or its temporary files as the source of truth.
-
-A VS Code notebook can run locally through the Jupyter extension. A remote Colab runtime connection from VS Code depends on extension and runtime support and may not be as reliable as using Colab in the browser; use the browser workflow if connection setup becomes a distraction.
+VS Code holds the code (`.py` files). Run locally first. For a GPU, push to GitHub, clone the repository in Colab, install Ollama, and run the same commands. Do not edit code only in Colab.
 
 ---
 
 ## 5. Repository structure
 
 ```text
-ResolveIQ/
-├── data/
-│   ├── knowledge_base/       # Fictional Markdown troubleshooting articles
-│   ├── incidents/            # Historical incident records and evaluation cases
-│   └── simulated_system/     # Mock service status and sample logs
-├── docs/
-│   ├── project_definition.md
-│   ├── data_dictionary.md
-│   └── architecture.md
-├── notebooks/                # Experiments only; not production modules
-├── src/
-│   ├── agents/
-│   ├── tools/
-│   ├── rag/
-│   ├── schemas/
-│   ├── prompts/
-│   └── config.py
-├── tests/
-├── .env.example
-├── .gitignore
-├── README.md
-└── requirements.txt
+data/        knowledge base, incidents, simulated system
+docs/        project definition, data dictionary, architecture
+src/
+  agents/    supervisor (intake), investigators, advisor
+  tools/     status, history, logs, knowledge, priority
+  config.py  state.py  graph.py  main.py
+tests/       test_tools.py
 ```
-
-Do not create empty abstractions just to fill this structure. Add modules when a milestone needs them.
 
 ---
 
