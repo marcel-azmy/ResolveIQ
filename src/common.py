@@ -16,6 +16,22 @@ llm = ChatOllama(
         model=MODEL,
         temperature=0)
 
+def service_names() -> list[str]:
+    return [s["service_name"] for s in load_json("simulated_system/services.json")]
+
+
+def full_name(service_name: str) -> str:
+    """'reporting' -> 'reporting-service'; other names stay the same."""
+    longer = f"{service_name}-service"
+    return longer if longer in service_names() else service_name
+
+
+def unknown_service(service_name: str) -> dict | None:
+    """Return an error message if the service doesn't exist, else None."""
+    if service_name not in service_names():
+        return {"error": f"Unknown service. Use one of: {', '.join(service_names())}"}
+    return None
+
 @lru_cache
 def vector_store():
     """Embed every knowledge article once."""
@@ -44,16 +60,10 @@ def get_document_details(document_id: str) -> str:
 
     return matches[0].read_text(encoding="utf-8")
 
-def unknown_service(service_name: str) -> dict | None:
-    """Return an error message if the service doesn't exist, else None."""
-    names = [s["service_name"] for s in load_json("simulated_system/services.json")]
-    if service_name not in names:
-        return {"error": f"Unknown service. Use one of: {', '.join(names)}"}
-    return None
-
 @tool
 def service_status(service_name: str) -> dict:
     """Current simulated health of a service, e.g. customer-portal."""
+    service_name = full_name(service_name)
     return unknown_service(service_name) or check_service_status(service_name)
 
 @tool
@@ -64,6 +74,7 @@ def incident_history(error_code: str) -> list:
 @tool
 def error_logs(service_name: str, error_code: str = "") -> dict:
     """Simulated logs for a service, optionally filtered by error code."""
+    service_name = full_name(service_name)
     return unknown_service(service_name) or analyze_error_logs(service_name, error_code or None)
 
 AGENTS = {

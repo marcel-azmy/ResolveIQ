@@ -57,6 +57,8 @@ def advisor(state: State) -> dict:
         f"\nAllowed evidence_ids: {allowed}"
     )
     result = report.model_dump()
+    if priority_of(state["incident"]) == "P1":
+        result["escalate"] = True
     result["invalid_ids"] = invalid_ids(result["evidence_ids"], state["findings"])
     if result["invalid_ids"] or not result["evidence_ids"]:
         result["confidence"] = "low"
