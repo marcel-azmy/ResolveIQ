@@ -1,0 +1,61 @@
+from typing import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from src.common import AGENTS, llm, priority_of, run_agent
+from src.config import load_json
+
+
+class State(TypedDict, total=False):
+    incident: str
+    findings: dict
+    next: str
+    trace: list
+
+
+def supervisor(state: State) -> dict:
+    done = state.get("findings", {})
+    options = [a for a in ("knowledge", "analyst") if a not in done]
+    if len(options) < 2:  # the advisor needs at least one investigation first
+        options.append("advisor")
+    if "advisor" in done:
+        return {"next": END}
+    answer = llm.invoke(
+        "You supervise an incident investigation. knowledge searches articles, "
+        "analyst checks status, logs and history, advisor writes the final report "
+        f"once the evidence is enough.\nIncident: {state['incident']}\n"
+        f"Findings so far: {done}\nReply with ONE word from: {', '.join(options)}"
+    ).content.lower()
+    choice = next((o for o in options if o in answer), None)
+    note = f"supervisor chose {choice}" if choice else f"supervisor fallback to {options[0]}"
+    return {"next": choice or options[0], "trace": state.get("trace", []) + [note]}
+
+
+def worker(name: str):
+    def node(state: State) -> dict:
+        found = state.get("findings", {})
+        task = f"Incident: {state['incident']}\nFindings: {found}"
+        answer, trace, _ = run_agent(name, task)
+        return {"findings": {**found, name: answer}, "trace": state["trace"] + trace}
+    return node
+
+
+def build_graph():
+    g = StateGraph(State)
+    g.add_node("supervisor", supervisor)
+    for name in AGENTS:
+        g.add_node(name, worker(name))
+        g.add_edge(name, "supervisor")
+    g.add_edge(START, "supervisor")
+    g.add_conditional_edges("supervisor", lambda s: s["next"], [*AGENTS, END])
+    return g.compile()
+
+
+if __name__ == "__main__":
+    app = build_graph()
+    for case in load_json("incidents/evaluation_cases.json"):
+        text = case["incident_description"]
+        result = app.invoke({"incident": text})
+        print(f"\n=== {case['case_id']} | priority {priority_of(text)}")
+        print("\n".join(result["trace"]))
+        print(result["findings"].get("advisor", "No report"))
