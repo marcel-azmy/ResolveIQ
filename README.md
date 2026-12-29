@@ -58,8 +58,22 @@ flowchart LR
 ## Results
 
 - Tool tests cover status, history, logs, knowledge lookup and priority.
-- Output of the supervised run: [docs/supervised_run.md](docs/supervised_run.md)
-- Output of the fixed-sequence run: [docs/sample_run.md](docs/sample_run.md)
+- Evaluation output: [docs/evaluation.md](docs/evaluation.md)
+
+Scored on 10 simulated cases with `qwen2.5:3b` (`python -m src.evaluate`):
+
+| Metric | Result |
+|---|---|
+| Runs completed | 10/10 |
+| Average evidence recall | 40% |
+| Reports citing at least one ID, none invented | 8/10 |
+
+- Full recall: CASE-007 and CASE-010.
+- No expected evidence cited: CASE-003, CASE-004 and CASE-005.
+- CASE-005 (unknown error) cited KB-001 instead of KB-005.
+
+Recall does not penalise extra citations, and neither metric checks whether conclusions are correct.
+
 
 ## Limitations
 
